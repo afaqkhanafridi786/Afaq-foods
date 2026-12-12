@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#171717"/>
+  <circle cx="400" cy="270" r="140" fill="#222222" stroke="#FFC928" stroke-width="6"/>
+  <path d="M290 250 C290 190, 510 190, 510 250 Z" fill="#FFC928"/>
+  <rect x="280" y="260" width="240" height="22" rx="10" fill="#E53935"/>
+  <rect x="285" y="290" width="230" height="30" rx="12" fill="#8B4513"/>
+  <path d="M295 330 L505 330 C505 360, 295 360, 295 330 Z" fill="#FFC928"/>
+  <text x="400" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">AFAQ BURGERS</text>
+</svg>

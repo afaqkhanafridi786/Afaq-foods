@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600">
+  <rect width="800" height="600" fill="#171717"/>
+  <circle cx="400" cy="270" r="140" fill="#222222" stroke="#FFC928" stroke-width="6"/>
+  <g transform="rotate(-25 400 270)">
+    <rect x="320" y="210" width="160" height="110" rx="28" fill="#FDE68A"/>
+    <rect x="320" y="260" width="160" height="70" rx="14" fill="#E53935"/>
+    <circle cx="360" cy="220" r="16" fill="#15803D"/>
+    <circle cx="420" cy="215" r="14" fill="#FFFFFF"/>
+  </g>
+  <text x="400" y="470" text-anchor="middle" font-family="Arial, sans-serif" font-size="28" font-weight="bold" fill="#FFFFFF">SHAWARMA</text>
+</svg>

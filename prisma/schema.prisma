@@ -1,0 +1,184 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum OrderType {
+  DELIVERY
+  TAKEAWAY
+  DINE_IN
+}
+
+enum OrderStatus {
+  PLACED
+  CONFIRMED
+  PREPARING
+  READY
+  OUT_FOR_DELIVERY
+  COMPLETED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  ONLINE_DEMO
+}
+
+enum PaymentStatus {
+  UNPAID
+  DEMO_PENDING
+  DEMO_SUCCESS
+  DEMO_FAILED
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  phone        String?
+  passwordHash String
+  role         UserRole  @default(CUSTOMER)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  addresses    Address[]
+  orders       Order[]
+}
+
+model Address {
+  id        String   @id @default(cuid())
+  userId    String
+  label     String
+  line1     String
+  line2     String?
+  sector    String
+  city      String   @default("Islamabad")
+  notes     String?
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  isActive    Boolean   @default(true)
+  sortOrder   Int       @default(0)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  products    Product[]
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  categoryId  String
+  name        String
+  slug        String         @unique
+  description String
+  pricePaisa  Int
+  imageUrl    String
+  isAvailable Boolean        @default(true)
+  isFeatured  Boolean        @default(false)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  category    Category       @relation(fields: [categoryId], references: [id])
+  addOns      ProductAddOn[]
+  orderItems  OrderItem[]
+
+  @@index([categoryId])
+}
+
+model AddOn {
+  id          String         @id @default(cuid())
+  name        String         @unique
+  description String?
+  pricePaisa  Int
+  isAvailable Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  products    ProductAddOn[]
+}
+
+model ProductAddOn {
+  productId String
+  addOnId   String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  addOn     AddOn   @relation(fields: [addOnId], references: [id], onDelete: Cascade)
+
+  @@id([productId, addOnId])
+}
+
+model DeliveryZone {
+  id         String   @id @default(cuid())
+  name       String   @unique
+  sectorList String
+  feePaisa   Int
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  orders     Order[]
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  orderNumber      String        @unique
+  userId           String
+  deliveryZoneId   String?
+  orderType        OrderType
+  status           OrderStatus   @default(PLACED)
+  paymentMethod    PaymentMethod
+  paymentStatus    PaymentStatus @default(UNPAID)
+  subtotalPaisa    Int
+  deliveryFeePaisa Int           @default(0)
+  totalPaisa       Int
+  customerName     String
+  customerPhone    String
+  addressSnapshot  String?
+  fulfillmentNote  String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  user             User          @relation(fields: [userId], references: [id])
+  deliveryZone     DeliveryZone? @relation(fields: [deliveryZoneId], references: [id])
+  items            OrderItem[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model OrderItem {
+  id                  String           @id @default(cuid())
+  orderId             String
+  productId           String?
+  productNameSnapshot String
+  quantity            Int
+  unitPricePaisa      Int
+  lineTotalPaisa      Int
+  order               Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product             Product?         @relation(fields: [productId], references: [id], onDelete: SetNull)
+  addOns              OrderItemAddOn[]
+
+  @@index([orderId])
+}
+
+model OrderItemAddOn {
+  id                String    @id @default(cuid())
+  orderItemId       String
+  addonNameSnapshot String
+  unitPricePaisa    Int
+  quantity          Int       @default(1)
+  orderItem         OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([orderItemId])
+}
